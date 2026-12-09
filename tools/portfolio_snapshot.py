@@ -42,7 +42,7 @@ if pf["risk_flags"]:
     print("Pozycje z dźwignią/CFD/krótkie:", ", ".join(pf["risk_flags"]))
 print("\nPOZYCJE:")
 for x in pf["positions"]:
-    avg = f"{x['avg_open_usd']:.2f} USD" if x.get("avg_open_usd") else "brak"
+    avg = f"{x['avg_open_usd']:.2f} {x.get('ccy', 'USD')}" if x.get("avg_open_usd") else "brak"
     print(f"  {x['symbol']:10} {x.get('name') or '':28} typ={x.get('type')}  wartość {z(x['value_pln'])}  zainwest. {z(x['invested_pln'])}  "
           f"wynik {z(x['pnl_pln'])} ({p(x['pnl_pct'])})  udział {x['weight']:.1f}%  śr. cena {avg}  24h {p(x.get('ch_1d'))}  od szczytu 90d {p(x.get('dd_90d'))}")
 hist = d.get("value_history", [])

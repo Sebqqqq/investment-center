@@ -231,6 +231,7 @@ def build_portfolio(pf, assets, fx, private):
         g["pnl_pct"] = pct(g["value_usd"], g["invested_usd"])
         a = assets.get(g["symbol"]) or {}
         g["ch_1d"], g["dd_90d"], g["price_pln"] = a.get("ch_1d"), a.get("dd_90d"), a.get("price_pln")
+        g["ccy"] = a.get("ccy") or "USD"  # cena otwarcia w eToro jest w walucie aktywa (np. EUR dla RHM.DE)
         rows.append(g)
     total_inv = sum(r["value_pln"] for r in rows)
     cash = pf["cash_usd"] * usd
