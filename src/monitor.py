@@ -77,12 +77,13 @@ def coingecko_id_for(symbol, state):
 # ------------------------------------------------------------------ zbieranie danych
 def collect(cfg, state, health):
     def guard(name, fn, default=None):
+        t = time.time()
         try:
             v = fn()
-            health[name] = {"ok": True, "at": NOW.isoformat()}
+            health[name] = {"ok": True, "at": NOW.isoformat(), "s": round(time.time() - t, 1)}
             return v
         except Exception as e:  # noqa: BLE001
-            health[name] = {"ok": False, "at": NOW.isoformat(), "error": str(e)[:300]}
+            health[name] = {"ok": False, "at": NOW.isoformat(), "error": str(e)[:300], "s": round(time.time() - t, 1)}
             return default
 
     fx = guard("NBP", S.nbp_rates) or state.get("fx")
@@ -124,6 +125,7 @@ def collect(cfg, state, health):
     cg_ids = [a["id"] for a in assets.values() if a["cls"] == "crypto" and a.get("id")]
     markets = {r["id"]: r for r in (guard("CoinGecko", lambda: S.coingecko_markets(cg_ids), []) or [])}
     hcache = state.setdefault("cg_hist", {})
+    t_hist = time.time()
     for a in assets.values():
         if a["cls"] != "crypto" or not a.get("id"):
             continue
@@ -150,14 +152,26 @@ def collect(cfg, state, health):
             a["ath_dd"] = mk.get("ath_change_percentage")
             a["updated"] = mk.get("last_updated")
         a["ccy"] = "USD"
+    health.setdefault("CoinGecko historia", {"ok": True, "at": NOW.isoformat()})["s"] = round(time.time() - t_hist, 1)
 
     # akcje, ETF, surowce
     errors = []
-    for a in assets.values():
-        if a["cls"] != "market":
-            continue
+    t_y = time.time()
+    from concurrent.futures import ThreadPoolExecutor
+    mk_assets = [a for a in assets.values() if a["cls"] == "market"]
+
+    def fetch(sym):
         try:
-            y = S.yahoo_chart(a["symbol"])
+            return S.yahoo_chart(sym)
+        except S.SourceError as e:
+            return e
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        results = dict(zip([a["symbol"] for a in mk_assets], ex.map(fetch, [a["symbol"] for a in mk_assets])))
+    for a in mk_assets:
+        try:
+            y = results[a["symbol"]]
+            if isinstance(y, Exception):
+                raise y
             a.update(metrics(y["closes"][:-1], y["volumes"], y["price"]))
             a["ccy"] = y["currency"]
             if a.get("name") in (None, a["symbol"]):
@@ -166,7 +180,7 @@ def collect(cfg, state, health):
         except S.SourceError as e:
             errors.append(f"{a['symbol']}: {e}")
     health["Yahoo Finance"] = {"ok": not errors or len(errors) < len([a for a in assets.values() if a["cls"] == "market"]),
-                               "at": NOW.isoformat(), "error": "; ".join(errors)[:300] or None}
+                               "at": NOW.isoformat(), "error": "; ".join(errors)[:300] or None, "s": round(time.time() - t_y, 1)}
 
     # przeliczenie na PLN
     for a in assets.values():
@@ -445,7 +459,7 @@ def main():
     timings["razem"] = round(time.time() - t0, 1)
     with open(os.path.join(DATA, "status.json"), "w", encoding="utf-8") as f:
         json.dump({"last_run": NOW.isoformat(), "timings_s": timings, "alerts_sent": len(sent),
-                   "sources": {k: {"ok": v.get("ok"), "error": v.get("error")} for k, v in health.items()}},
+                   "sources": {k: {"ok": v.get("ok"), "s": v.get("s"), "error": v.get("error")} for k, v in health.items()}},
                   f, ensure_ascii=False, indent=1)
     ok = sum(1 for h in health.values() if h.get("ok"))
     print(f"OK {NOW:%Y-%m-%d %H:%M} UTC | aktywa: {len(assets)} | źródła OK: {ok}/{len(health)} | alerty wysłane: {len(sent)}"

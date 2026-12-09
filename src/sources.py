@@ -74,7 +74,10 @@ def coingecko_history(coin_id, days=180):
 # ---------- Akcje, ETF, surowce: Yahoo Finance (nieoficjalny endpoint) ----------
 def yahoo_chart(symbol, rng="1y"):
     s = urllib.parse.quote(symbol)
-    d = get_json(f"https://query1.finance.yahoo.com/v8/finance/chart/{s}?range={rng}&interval=1d", timeout=15, retries=1)
+    try:
+        d = get_json(f"https://query1.finance.yahoo.com/v8/finance/chart/{s}?range={rng}&interval=1d", timeout=12, retries=0)
+    except SourceError:  # drugi serwer Yahoo
+        d = get_json(f"https://query2.finance.yahoo.com/v8/finance/chart/{s}?range={rng}&interval=1d", timeout=12, retries=0)
     res = (d.get("chart") or {}).get("result")
     if not res:
         raise SourceError(f"Yahoo: brak danych dla {symbol}")
