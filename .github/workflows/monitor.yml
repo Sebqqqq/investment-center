@@ -1,0 +1,49 @@
+name: Monitoring rynku
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # co 15 minut (GitHub może opóźniać uruchomienia o kilka minut)
+  workflow_dispatch:
+    inputs:
+      force_report:
+        description: "Wygeneruj raport miesięczny teraz"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Monitoring
+        env:
+          DASHBOARD_PASSWORD: ${{ secrets.DASHBOARD_PASSWORD }}
+          ETORO_API_KEY: ${{ secrets.ETORO_API_KEY }}
+          ETORO_USER_KEY: ${{ secrets.ETORO_USER_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          PRIVATE_CONFIG: ${{ secrets.PRIVATE_CONFIG }}
+          FORCE_REPORT: ${{ inputs.force_report && '1' || '0' }}
+        run: python src/monitor.py
+      - name: Zapis zaszyfrowanych danych
+        run: |
+          git config user.name "monitor-bot"
+          git config user.email "monitor-bot@users.noreply.github.com"
+          git add data/*.enc.json
+          git diff --cached --quiet && exit 0
+          git commit -m "dane: aktualizacja $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done

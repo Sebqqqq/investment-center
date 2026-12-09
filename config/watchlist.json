@@ -1,0 +1,32 @@
+{
+  "_opis": "Lista obserwowanych aktywów i progi alertów. Progi ustawiasz Ty: system nie wybiera za Ciebie, co kupić. buy_below_pln i take_profit_above_pln są opcjonalne (null = wyłączone). Pozycje z eToro są dodawane automatycznie.",
+  "crypto": [
+    {"id": "bitcoin", "symbol": "BTC", "name": "Bitcoin", "buy_below_pln": null, "take_profit_above_pln": null},
+    {"id": "ethereum", "symbol": "ETH", "name": "Ethereum", "buy_below_pln": null, "take_profit_above_pln": null}
+  ],
+  "markets": [
+    {"symbol": "^GSPC", "name": "S&P 500 (indeks)", "kind": "indeks", "buy_below_pln": null, "take_profit_above_pln": null},
+    {"symbol": "^NDX", "name": "Nasdaq 100 (indeks)", "kind": "indeks", "buy_below_pln": null, "take_profit_above_pln": null},
+    {"symbol": "URTH", "name": "MSCI World ETF", "kind": "etf", "buy_below_pln": null, "take_profit_above_pln": null},
+    {"symbol": "GC=F", "name": "Złoto", "kind": "surowiec", "buy_below_pln": null, "take_profit_above_pln": null},
+    {"symbol": "BZ=F", "name": "Ropa Brent", "kind": "surowiec", "buy_below_pln": null, "take_profit_above_pln": null},
+    {"symbol": "TLT", "name": "Obligacje USA 20+ lat (ETF)", "kind": "obligacje", "buy_below_pln": null, "take_profit_above_pln": null}
+  ],
+  "thresholds": {
+    "crypto_drop_24h_pct": 10,
+    "market_drop_1d_pct": 4,
+    "drawdown_from_90d_high_pct": 25,
+    "position_loss_pct": 20,
+    "position_gain_pct": 50,
+    "volume_spike_x": 3,
+    "fear_greed_extreme_low": 15,
+    "fear_greed_extreme_high": 85,
+    "hack_min_usd": 5000000,
+    "realert_cooldown_hours": 72,
+    "stale_data_hours": 3
+  },
+  "budget": {
+    "monthly_min_pln": 200,
+    "monthly_max_pln": 500
+  }
+}

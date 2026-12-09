@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Investment Center">
+<meta name="theme-color" content="#0b0b0b">
+<title>Sebastian · AI Investment Center</title>
+<style>
+:root{
+  color-scheme:dark;
+  --page:#0b0b0b;--surface:#151515;--surface-2:#1d1d1d;--line:#2a2a2a;--grid:#303030;--axis:#474747;
+  --ink:#efefef;--ink-2:#9c9c9c;--ink-3:#6f6f6f;
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263;
+  --good:#0aac23;--good-ink:#53c556;--warn:#fbb315;--serious:#f18a59;--crit:#dc3c3d;--crit-ink:#ff7b7b;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--s1)}
+button,input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--ink-2)}.small{font-size:13px}.tiny{font-size:12px}
+.up{color:var(--good-ink)}.down{color:var(--crit-ink)}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.login-card{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:28px}
+.login-card h1{font-size:20px;margin:0 0 4px}
+.field{display:block;width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);margin:16px 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);cursor:pointer}
+.btn.primary{background:var(--s1);border-color:var(--s1);color:#fff;width:100%;font-weight:600}
+.err{color:var(--crit-ink);min-height:20px;font-size:13px}
+/* layout */
+#app{display:none;max-width:1180px;margin:0 auto;padding:16px 16px calc(84px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 14px}
+header.top h1{font-size:17px;margin:0;font-weight:650;letter-spacing:.1px}
+.status-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);padding:5px 10px;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--good)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(15,15,15,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;max-width:120px;background:none;border:0;padding:6px 2px;font-size:11px;color:var(--ink-2);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button.on{color:var(--ink)}
+@media (min-width:900px){nav.tabs{position:sticky;top:0;bottom:auto;border:1px solid var(--line);border-radius:12px;margin-bottom:16px;padding:4px}nav.tabs button{flex-direction:row;font-size:13px;gap:6px;max-width:none}nav.tabs button svg{width:16px;height:16px}#app{padding-bottom:40px}}
+section.view{display:none}section.view.on{display:block}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:760px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.two{grid-template-columns:1fr 1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.card h2{font-size:14px;font-weight:600;margin:0 0 12px;color:var(--ink)}
+.card h2 .muted{font-weight:400}
+.kpi .label{font-size:12px;color:var(--ink-2)}
+.kpi .value{font-size:22px;font-weight:650;margin-top:4px;letter-spacing:-.2px}
+.kpi .sub{font-size:12px;margin-top:2px}
+.hero .value{font-size:30px}
+.mt{margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:500;color:var(--ink-2);font-size:12px;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.r,th.r{text-align:right}
+tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+.alert{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.alert:last-child{border-bottom:0}
+.alert .ico{font-size:18px;line-height:1.2}
+.empty{color:var(--ink-2);font-size:14px;padding:8px 0}
+.bar{height:10px;border-radius:4px;background:var(--s1)}
+.alloc-row{display:grid;grid-template-columns:minmax(70px,1fr) 3fr auto;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:#232323;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:5}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.form label{font-size:12px;color:var(--ink-2);display:flex;flex-direction:column;gap:4px}
+.form input{padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink-2);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.banner{border:1px solid #4a3a10;background:#1d1708;color:#f3d48a;border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:12px}
+.report h3{font-size:14px;margin:16px 0 6px}
+details.card summary{cursor:pointer;font-weight:600;font-size:14px}
+.health-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.health-row:last-child{border:0}
+.risk-meter{display:flex;gap:4px;margin:8px 0}
+.risk-meter span{flex:1;height:8px;border-radius:4px;background:var(--surface-2)}
+.foot{color:var(--ink-3);font-size:12px;margin-top:20px;text-align:center}
+</style>
+</head>
+<body>
+<div id="login">
+  <form class="login-card" id="loginForm" autocomplete="off">
+    <h1>AI Investment Center</h1>
+    <div class="muted small">Panel prywatny. Dane są zaszyfrowane, odszyfrowuje je dopiero Twoje hasło na tym urządzeniu.</div>
+    <input class="field" type="password" id="pw" placeholder="Hasło" autocomplete="current-password" required>
+    <label class="small muted" style="display:flex;gap:8px;align-items:center;margin-bottom:14px"><input type="checkbox" id="remember"> Zapamiętaj na tym urządzeniu</label>
+    <button class="btn primary" type="submit" id="go">Otwórz panel</button>
+    <div class="err" id="err"></div>
+  </form>
+</div>
+
+<div id="app">
+  <header class="top">
+    <h1>Sebastian · AI Investment Center</h1>
+    <span class="status-pill" id="statusPill"><span class="dot" id="statusDot"></span><span id="statusText"></span></span>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+
+  <section class="view" id="v-home"></section>
+  <section class="view" id="v-portfolio"></section>
+  <section class="view" id="v-market"></section>
+  <section class="view" id="v-alerts"></section>
+  <section class="view" id="v-reports"></section>
+  <section class="view" id="v-tools"></section>
+  <section class="view" id="v-system"></section>
+  <div class="foot">Panel pokazuje dane i fakty, nie rekomendacje inwestycyjne. Decyzje podejmujesz samodzielnie.</div>
+</div>
+
+<script>
+"use strict";
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pln = (v, d=2) => v == null || isNaN(v) ? "brak" : new Intl.NumberFormat("pl-PL",{style:"currency",currency:"PLN",minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
+const num = (v, d=2) => v == null || isNaN(v) ? "brak" : new Intl.NumberFormat("pl-PL",{maximumFractionDigits:d,minimumFractionDigits:d}).format(v);
+const pct = v => v == null || isNaN(v) ? "brak" : `<span class="${v>=0?"up":"down"}">${v>=0?"▲":"▼"} ${Math.abs(v).toFixed(1).replace(".",",")}%</span>`;
+const dt = s => s ? new Date(s).toLocaleString("pl-PL",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "brak";
+const CAT = {PROG_ZAKUPU:["🟢","Twój próg zakupowy"],OBSERWACJA:["🔵","Do obserwacji"],OSTRZEZENIE:["🟡","Ostrzeżenie"],ZAGROZENIE:["🔴","Zagrożenie kapitału"],PROG_ZYSKU:["🟣","Twój próg zysku"],RAPORT:["⚪","Raport"],AWARIA:["⚙️","Awaria"]};
+const ICONS = {
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  portfolio:'<path d="M3 7h18v13H3zM8 7V4h8v3"/>',
+  market:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+  alerts:'<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4"/>',
+  reports:'<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/>',
+  tools:'<path d="M4 4h16v16H4zM8 8h8M8 12h3M13 12h3M8 16h3M13 16h3"/>',
+  system:'<path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'
+};
+const TABS = [["home","Przegląd"],["portfolio","Portfel"],["market","Rynek"],["alerts","Alerty"],["reports","Raporty"],["tools","Narzędzia"],["system","System"]];
+let D = null;
+
+/* ---------- odszyfrowanie (PBKDF2-SHA256 + AES-256-GCM, zgodne z src/crypto_box.py) ---------- */
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function decryptBox(box, password){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(box.salt), iterations:box.iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(box.iv)}, key, b64(box.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function fetchBox(){
+  for (const p of ["data/dashboard.enc.json","../data/dashboard.enc.json"]) {
+    try { const r = await fetch(p + "?t=" + Date.now(), {cache:"no-store"}); if (r.ok) return await r.json(); } catch(e) {}
+  }
+  throw new Error("Nie znaleziono pliku z danymi.");
+}
+async function unlock(password, silent){
+  const err = $("#err");
+  try {
+    $("#go").textContent = "Odszyfrowuję…";
+    D = await decryptBox(await fetchBox(), password);
+    if ($("#remember").checked) { try { localStorage.setItem("aic_pw", password); } catch(e){} }
+    $("#login").style.display = "none"; $("#app").style.display = "block";
+    render();
+  } catch(e) {
+    if (!silent) err.textContent = e.name === "OperationError" ? "Nieprawidłowe hasło." : e.message;
+    try { if (silent) localStorage.removeItem("aic_pw"); } catch(_){}
+  } finally { $("#go").textContent = "Otwórz panel"; }
+}
+$("#loginForm").addEventListener("submit", e => { e.preventDefault(); unlock($("#pw").value); });
+try { const saved = localStorage.getItem("aic_pw"); if (saved) { $("#remember").checked = true; unlock(saved, true); } } catch(e){}
+
+/* ---------- wykresy (SVG, z warstwą podpowiedzi) ---------- */
+function lineChart(el, series, opts={}){
+  const W = Math.min(640, Math.max(320, window.innerWidth - 64)), H = opts.h || 220, P = {l:58, r:14, t:12, b:26};
+  const all = series.flatMap(s => s.points.map(p => p[1])).filter(v => v != null);
+  if (!all.length) { el.innerHTML = '<div class="empty">Brak danych do wykresu.</div>'; return; }
+  let lo = Math.min(...all), hi = Math.max(...all); if (opts.zero) lo = Math.min(0, lo);
+  if (lo === hi) { lo -= 1; hi += 1; } const pad = (hi-lo)*0.08; lo -= opts.zero ? 0 : pad; hi += pad;
+  const n = Math.max(...series.map(s => s.points.length));
+  const x = i => P.l + (n<=1 ? 0 : i*(W-P.l-P.r)/(n-1)), y = v => P.t + (hi-v)*(H-P.t-P.b)/(hi-lo);
+  const ticks = 4, fmt = opts.fmt || (v => num(v,0));
+  let g = "";
+  for (let i=0;i<=ticks;i++){ const v = lo + (hi-lo)*i/ticks; g += `<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)" stroke-width="1"/><text x="${P.l-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--ink-2)" class="num">${esc(fmt(v))}</text>`; }
+  const lbl = series[0].points; const step = Math.max(1, Math.ceil(lbl.length/5));
+  lbl.forEach((p,i) => { if (i%step===0 || i===lbl.length-1) g += `<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--ink-2)">${esc(p[0])}</text>`; });
+  const paths = series.map(s => {
+    const d = s.points.map((p,i) => p[1]==null ? "" : `${i?"L":"M"}${x(i).toFixed(1)},${y(p[1]).toFixed(1)}`).join("");
+    const last = s.points.length-1, lv = s.points[last][1];
+    const dl = opts.directLabels && lv != null ? `<text x="${x(last)-4}" y="${y(lv)-8}" text-anchor="end" font-size="11" fill="var(--ink)">${esc(s.name)}</text>` : "";
+    return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dl}`;
+  }).join("");
+  el.innerHTML = `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.label||"wykres")}">${g}${paths}<line class="xh" y1="${P.t}" y2="${H-P.b}" stroke="var(--axis)" stroke-width="1" opacity="0"/><g class="mk"></g><rect x="${P.l}" y="0" width="${W-P.l-P.r}" height="${H}" fill="transparent"/></svg><div class="tip"></div></div>` +
+    (series.length > 1 ? `<div class="legend">${series.map(s=>`<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join("")}</div>` : "");
+  const svg = $("svg", el), tip = $(".tip", el), xh = $(".xh", el), mk = $(".mk", el);
+  const move = ev => {
+    const r = svg.getBoundingClientRect(), px = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
+    const sx = px * W / r.width; let i = Math.round((sx-P.l)/((W-P.l-P.r)/Math.max(1,n-1))); i = Math.max(0, Math.min(n-1, i));
+    xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("opacity", 1);
+    mk.innerHTML = series.map(s => s.points[i] && s.points[i][1]!=null ? `<circle cx="${x(i)}" cy="${y(s.points[i][1])}" r="4.5" fill="${s.color}" stroke="var(--surface)" stroke-width="2"/>` : "").join("");
+    tip.innerHTML = `<div class="muted">${esc(series[0].points[i]?.[0]??"")}</div>` + series.map(s => s.points[i] ? `<div><span style="color:${s.color}">■</span> ${esc(s.name)}: <b class="num">${esc(fmt(s.points[i][1]))}</b></div>` : "").join("");
+    tip.style.opacity = 1; const tx = x(i)*r.width/W; tip.style.left = Math.min(Math.max(0, tx - tip.offsetWidth/2), r.width - tip.offsetWidth) + "px"; tip.style.top = "-6px";
+  };
+  const leave = () => { tip.style.opacity = 0; xh.setAttribute("opacity",0); mk.innerHTML = ""; };
+  svg.addEventListener("mousemove", move); svg.addEventListener("touchmove", move, {passive:true}); svg.addEventListener("mouseleave", leave); svg.addEventListener("touchend", leave);
+}
+function spark(vals, w=110, h=30){
+  if (!vals || vals.length < 2) return "";
+  const lo = Math.min(...vals), hi = Math.max(...vals), r = hi-lo || 1;
+  const d = vals.map((v,i) => `${i?"L":"M"}${(i*(w-2)/(vals.length-1)+1).toFixed(1)},${(h-1-(v-lo)*(h-2)/r).toFixed(1)}`).join("");
+  const c = vals[vals.length-1] >= vals[0] ? "var(--good-ink)" : "var(--crit-ink)";
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${d}" fill="none" stroke="${c}" stroke-width="1.5"/></svg>`;
+}
+
+/* ---------- widoki ---------- */
+function kpi(label, value, sub="", cls=""){ return `<div class="card kpi ${cls}"><div class="label">${label}</div><div class="value num">${value}</div><div class="sub muted">${sub}</div></div>`; }
+function alertItem(a){
+  const [ic, name] = CAT[a.category] || ["•", a.category];
+  const cur = a.symbol && D.assets[a.symbol] ? D.assets[a.symbol].price_usd : null;
+  const since = cur && a.price_usd_at_alert ? (cur/a.price_usd_at_alert-1)*100 : null;
+  return `<div class="alert"><div class="ico">${ic}</div><div style="min-width:0"><div><b>${esc(a.title)}</b></div><div class="tiny muted">${name} · ${dt(a.at)}${since!=null?` · zmiana ceny od alertu: ${pct(since)}`:""}</div></div></div>`;
+}
+function riskProfile(p){
+  if (!p) return null;
+  const crypto = p.positions.filter(x => x.type === "Crypto").reduce((s,x)=>s+x.weight,0);
+  const top = p.positions[0] ? p.positions[0].weight : 0;
+  let score = 1; if (crypto > 30) score++; if (crypto > 60) score++; if (top > 40) score++; if (p.risk_flags.length) score++;
+  return {score:Math.min(score,5), crypto, top, n:p.positions.length};
+}
+function renderHome(){
+  const p = D.portfolio, el = $("#v-home");
+  let h = "";
+  if (D.demo) h += `<div class="banner">Portfel eToro nie jest jeszcze podłączony. Widzisz dane rynkowe; wartości portfela pojawią się po dodaniu klucza API tylko do odczytu.</div>`;
+  const lastH = D.value_history.slice(-31);
+  const ch = lastH.length > 1 ? (p ? (p.total_pln/lastH[0].total_pln-1)*100 : null) : null;
+  h += `<div class="grid kpis">` +
+    kpi("Wartość portfela", p ? pln(p.total_pln) : "brak", ch!=null ? `30 dni: ${pct(ch)}` : "", "hero") +
+    kpi("Wpłacony kapitał", p && p.deposits_pln ? pln(p.deposits_pln) : "brak", p && !p.deposits_pln ? "uzupełnij w PRIVATE_CONFIG" : "") +
+    kpi("Wynik łączny", p && p.total_pnl_pln!=null ? `<span class="${p.total_pnl_pln>=0?"up":"down"}">${pln(p.total_pnl_pln)}</span>` : (p ? `<span class="${p.unrealized_pln>=0?"up":"down"}">${pln(p.unrealized_pln)}</span>` : "brak"), p && p.total_pnl_pln==null ? "niezrealizowany" : "") +
+    kpi("Dostępne środki", p ? pln(p.cash_pln) : "brak", "gotówka na eToro") + `</div>`;
+  h += `<div class="grid two mt"><div class="card"><h2>Historia wartości portfela</h2><div id="histChart"></div></div>`;
+  const active = D.alerts.filter(a => ["ZAGROZENIE","OSTRZEZENIE"].includes(a.category)).slice(-5).reverse();
+  const opp = D.alerts.filter(a => ["PROG_ZAKUPU","OBSERWACJA","PROG_ZYSKU"].includes(a.category)).slice(-5).reverse();
+  h += `<div class="card"><h2>Zagrożenia <span class="muted">(ostatnie)</span></h2>${active.length ? active.map(alertItem).join("") : '<div class="empty">Brak aktywnych zagrożeń.</div>'}
+        <h2 class="mt">Twoje progi i sygnały do obserwacji</h2>${opp.length ? opp.map(alertItem).join("") : '<div class="empty">Brak.</div>'}</div></div>`;
+  const fg = (D.sentiment.crypto||[])[0], fs = D.sentiment.stocks;
+  h += `<div class="grid kpis mt">` +
+    kpi("Fear & Greed krypto", fg ? fg.value : "brak", fg ? esc(fg.label) : "") +
+    kpi("Fear & Greed akcje", fs ? fs.value : "brak", fs ? esc(fs.label) : "CNN") +
+    kpi("USD/PLN (NBP)", num(D.fx.USD,4), esc(D.fx._date)) +
+    kpi("EUR/PLN (NBP)", num(D.fx.EUR,4), esc(D.fx._date)) + `</div>`;
+  el.innerHTML = h;
+  if (D.value_history.length < 2) { $("#histChart").innerHTML = `<div class="empty">Historia zapisuje się od pierwszego uruchomienia, jeden punkt dziennie. Wykres pojawi się od jutra.</div>`; return; }
+  lineChart($("#histChart"), [{name:"Wartość", color:"var(--s1)", points: D.value_history.map(v => [v.date.slice(5), v.total_pln])}], {fmt:v=>pln(v,0), label:"Historia wartości portfela"});
+}
+function renderPortfolio(){
+  const p = D.portfolio, el = $("#v-portfolio");
+  if (!p) { el.innerHTML = `<div class="card"><h2>Portfel</h2><div class="empty">Po podłączeniu eToro zobaczysz tu pozycje, strukturę, średnie ceny zakupu, koszty i historię transakcji.</div></div>`; return; }
+  const rp = riskProfile(p);
+  let h = `<div class="grid two"><div class="card"><h2>Struktura portfela</h2>` +
+    p.positions.map(x => `<div class="alloc-row"><span>${esc(x.symbol)}</span><div class="bar" style="width:${Math.max(2,x.weight)}%"></div><span class="num small">${num(x.weight,1)}%</span></div>`).join("") +
+    `<div class="alloc-row"><span class="muted">Gotówka</span><div class="bar" style="width:${Math.max(2,p.cash_pln/p.total_pln*100)}%;background:var(--axis)"></div><span class="num small">${num(p.cash_pln/p.total_pln*100,1)}%</span></div></div>`;
+  h += `<div class="card"><h2>Profil ryzyka portfela</h2><div class="risk-meter">${[1,2,3,4,5].map(i=>`<span style="background:${i<=rp.score?["","var(--good)","var(--good)","var(--warn)","var(--serious)","var(--crit)"][rp.score]:""}"></span>`).join("")}</div>
+    <div class="small">Poziom ${rp.score}/5 (opis struktury, nie ocena inwestycji)</div>
+    <ul class="small muted"><li>Udział kryptowalut: ${num(rp.crypto,1)}%</li><li>Największa pozycja: ${num(rp.top,1)}% portfela</li><li>Liczba pozycji: ${rp.n}</li>
+    <li>Pozycje z dźwignią / CFD / krótkie: ${p.risk_flags.length ? `<span class="down">${esc(p.risk_flags.join(", "))}</span>` : "brak"}</li>
+    <li>Poduszka bezpieczeństwa: ${D.private.emergency_fund_pln ? pln(D.private.emergency_fund_pln,0) : "nie podano"}</li>
+    <li>Opłaty widoczne w API (otwarte pozycje): ${pln(p.fees_pln)}</li></ul></div></div>`;
+  h += `<div class="card mt"><h2>Pozycje</h2><div class="scroll"><table><thead><tr><th>Aktywo</th><th class="r">Wartość</th><th class="r">Zainwestowano</th><th class="r">Wynik</th><th class="r">Śr. cena zakupu</th><th class="r">24h</th><th class="r">Od szczytu 90d</th></tr></thead><tbody>` +
+    p.positions.map(x => `<tr><td><b>${esc(x.symbol)}</b><div class="tiny muted">${esc(x.name||"")}</div></td><td class="r num">${pln(x.value_pln)}</td><td class="r num">${pln(x.invested_pln)}</td><td class="r num">${pln(x.pnl_pln)}<div class="tiny">${pct(x.pnl_pct)}</div></td><td class="r num">${x.avg_open_usd!=null?num(x.avg_open_usd,2)+" USD":"brak"}</td><td class="r">${pct(x.ch_1d)}</td><td class="r">${pct(x.dd_90d)}</td></tr>`).join("") +
+    `</tbody></table></div></div>`;
+  const t = (D.trades||[]).slice().sort((a,b)=>String(b.close).localeCompare(String(a.close))).slice(0,50);
+  h += `<div class="card mt"><h2>Historia transakcji <span class="muted">(zamknięte, ostatni rok)</span></h2>${t.length ? `<div class="scroll"><table><thead><tr><th>Zamknięcie</th><th>Aktywo</th><th class="r">Kwota (USD)</th><th class="r">Wynik netto (USD)</th><th class="r">Opłaty</th></tr></thead><tbody>` +
+    t.map(x => `<tr><td class="small">${dt(x.close)}</td><td>${esc(x.symbol||x.instrument_id)}</td><td class="r num">${num(x.investment_usd)}</td><td class="r num ${x.net_profit_usd>=0?"up":"down"}">${num(x.net_profit_usd)}</td><td class="r num">${num(x.fees_usd)}</td></tr>`).join("") + `</tbody></table></div>` : '<div class="empty">Brak zamkniętych transakcji w ostatnim roku.</div>'}
+    <div class="tiny muted mt">Dywidend nie udostępnia publiczne API eToro: sprawdzisz je w eToro w Raporcie konta.</div></div>`;
+  el.innerHTML = h;
+}
+function renderMarket(){
+  const el = $("#v-market"), A = Object.values(D.assets);
+  const row = a => `<tr><td><b>${esc(a.symbol)}</b>${a.held?' <span class="tag">w portfelu</span>':""}<div class="tiny muted">${esc(a.name||"")}</div></td>
+    <td class="r num">${a.price_pln!=null?pln(a.price_pln):num(a.price_usd)+" pkt"}</td><td class="r">${pct(a.ch_1d)}</td><td class="r">${pct(a.ch_7d)}</td><td class="r">${pct(a.ch_30d)}</td><td class="r">${pct(a.dd_90d)}</td>
+    <td class="r">${a.buy_below_pln?pln(a.buy_below_pln,0):"<span class='muted'>brak</span>"}</td><td>${spark(a.spark)}</td></tr>`;
+  const tbl = (title, list) => `<div class="card mt"><h2>${title}</h2><div class="scroll"><table><thead><tr><th>Aktywo</th><th class="r">Cena</th><th class="r">24h</th><th class="r">7 dni</th><th class="r">30 dni</th><th class="r">Od szczytu 90d</th><th class="r">Twój próg</th><th>90 dni</th></tr></thead><tbody>${list.map(row).join("")}</tbody></table></div></div>`;
+  let h = tbl("Kryptowaluty", A.filter(a=>a.cls==="crypto")) + tbl("Akcje, ETF, surowce, obligacje", A.filter(a=>a.cls!=="crypto"));
+  const m = D.macro || {};
+  h += `<div class="grid two mt"><div class="card"><h2>Sytuacja makro <span class="muted">(FRED)</span></h2><table><tbody>${Object.values(m).map(v=>`<tr><td>${esc(v.label)}</td><td class="r num">${v.value!=null?num(v.value,2)+(v.unit||""):"brak"}</td><td class="r tiny muted">${esc(v.date||"")}</td></tr>`).join("")}</tbody></table></div>`;
+  const c = D.calendar || {};
+  h += `<div class="card"><h2>Kalendarz wydarzeń gospodarczych</h2>${c.events && c.events.length ? `<table><tbody>${c.events.map(e=>`<tr><td class="num small">${esc(e.date)}</td><td>${esc(e.event)}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">${esc(c.note||"Brak wydarzeń.")}</div>`}</div></div>`;
+  h += `<div class="card mt"><h2>Incydenty bezpieczeństwa krypto <span class="muted">(DefiLlama, 14 dni)</span></h2>${D.hacks.length ? `<div class="scroll"><table><thead><tr><th>Data</th><th>Projekt</th><th class="r">Strata</th><th>Technika</th></tr></thead><tbody>${D.hacks.map(x=>`<tr><td class="small num">${esc(x.date)}</td><td>${esc(x.name)}<div class="tiny muted">${esc(x.chain.join(", "))}</div></td><td class="r num">${num((x.amount_usd||0)/1e6,1)} mln USD</td><td class="small">${esc(x.technique||"")}</td></tr>`).join("")}</tbody></table></div>` : '<div class="empty">Brak zgłoszonych incydentów.</div>'}</div>`;
+  el.innerHTML = h;
+}
+function renderAlerts(){
+  const el = $("#v-alerts"), list = D.alerts.slice().reverse();
+  el.innerHTML = `<div class="card"><h2>Centrum powiadomień</h2>${list.length ? list.map(alertItem).join("") : '<div class="empty">Brak powiadomień.</div>'}</div>
+  <div class="card mt"><h2>Ocena wcześniejszych alertów</h2><div class="small muted">Przy każdym alercie widać, jak zmieniła się cena od chwili jego wysłania. Pozwala to sprawdzić, czy progi są dobrze ustawione.</div></div>
+  <div class="card mt"><h2>Twoje progi</h2><table><tbody>${Object.entries(D.thresholds).map(([k,v])=>`<tr><td class="small">${esc(k)}</td><td class="r num">${esc(v)}</td></tr>`).join("")}</tbody></table><div class="tiny muted mt">Zmienisz je w pliku config/watchlist.json.</div></div>`;
+}
+function renderReports(){
+  const el = $("#v-reports"), R = D.reports.slice().reverse();
+  if (!R.length) { el.innerHTML = '<div class="card"><div class="empty">Pierwszy raport pojawi się na początku miesiąca.</div></div>'; return; }
+  el.innerHTML = R.map((r,i) => {
+    const p = r.portfolio;
+    return `<details class="card mt report" ${i===0?"open":""}><summary>${esc(r.title)} <span class="muted small">· ${dt(r.created)}</span></summary>
+    ${p ? `<h3>Portfel</h3><div class="small">Wartość ${pln(p.total_pln)} · zmiana ${pct(p.change_vs_start_pct)} · gotówka ${pln(p.cash_pln)} · niezrealizowany wynik ${pln(p.unrealized_pln)} · opłaty ${pln(p.fees_pln)}</div>
+      <div class="scroll"><table class="mt"><thead><tr><th>Aktywo</th><th class="r">Wartość</th><th class="r">Wynik</th><th class="r">Udział</th></tr></thead><tbody>${p.positions.map(x=>`<tr><td>${esc(x.symbol)}</td><td class="r num">${pln(x.value_pln)}</td><td class="r">${pct(x.pnl_pct)}</td><td class="r num">${num(x.weight,1)}%</td></tr>`).join("")}</tbody></table></div>` : '<div class="small muted">Portfel nie był podłączony.</div>'}
+    <h3>Rynek w ostatnich 30 dniach</h3><div class="scroll"><table><tbody>${r.market.map(m=>`<tr><td>${esc(m.name)}</td><td class="r">${pct(m.ch_30d)}</td><td class="r tiny muted">od szczytu 90d ${pct(m.dd_90d)}</td></tr>`).join("")}</tbody></table></div>
+    <h3>Makro i nastroje</h3><div class="small">${Object.values(r.macro||{}).filter(v=>v.value!=null).map(v=>`${esc(v.label)}: ${num(v.value,2)}${v.unit||""}`).join(" · ")}<br>Fear & Greed krypto: ${r.sentiment_crypto?r.sentiment_crypto.value:"brak"} · akcje: ${r.sentiment_stocks?r.sentiment_stocks.value:"brak"} · USD/PLN ${num(r.fx.USD,4)}</div>
+    <h3>Alerty w okresie (${r.alerts.length})</h3>${r.alerts.length ? r.alerts.map(a=>`<div class="small">${(CAT[a.category]||[""])[0]} ${esc(a.title)} <span class="muted">${dt(a.at)}</span> ${a.change_since!=null?"· od alertu "+pct(a.change_since):""}</div>`).join("") : '<div class="small muted">Brak.</div>'}
+    <h3>Budżet</h3><div class="small">Miesięcznie ${r.budget.monthly_min_pln} do ${r.budget.monthly_max_pln} zł. Podział i rezerwę na okazje ustalasz sam w zakładce Narzędzia.</div>
+    <h3>Uwagi</h3><ul class="small muted">${r.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></details>`;
+  }).join("");
+}
+function renderTools(){
+  const el = $("#v-tools");
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem("aic_tools")||"{}"); } catch(e){}
+  const v = (k,d) => saved[k] ?? d;
+  el.innerHTML = `<div class="grid two">
+  <div class="card"><h2>Kalkulator procentu składanego</h2><div class="form">
+    <label>Kapitał początkowy (zł)<input type="number" id="c_start" value="${v("c_start", D.portfolio?Math.round(D.portfolio.total_pln):0)}"></label>
+    <label>Wpłata miesięczna (zł)<input type="number" id="c_month" value="${v("c_month",300)}"></label>
+    <label>Roczna stopa zwrotu (%)<input type="number" step="0.1" id="c_rate" value="${v("c_rate",6)}"></label>
+    <label>Liczba lat<input type="number" id="c_years" value="${v("c_years",20)}"></label>
+    <label>Inflacja (%)<input type="number" step="0.1" id="c_inf" value="${v("c_inf",3)}"></label>
+    <label>Podatek Belki od zysku (%)<input type="number" id="c_tax" value="${v("c_tax",19)}"></label></div>
+    <div class="grid kpis mt" id="c_out" style="grid-template-columns:1fr 1fr"></div></div>
+  <div class="card"><h2>Symulator przyszłej wartości</h2><div class="small muted">Trzy scenariusze stóp zwrotu, które sam wpisujesz. To arytmetyka, nie prognoza.</div><div class="form mt">
+    <label>Pesymistyczny (%)<input type="number" step="0.1" id="s_low" value="${v("s_low",0)}"></label>
+    <label>Bazowy (%)<input type="number" step="0.1" id="s_mid" value="${v("s_mid",5)}"></label>
+    <label>Optymistyczny (%)<input type="number" step="0.1" id="s_high" value="${v("s_high",9)}"></label>
+    <label>Lata<input type="number" id="s_years" value="${v("s_years",15)}"></label></div><div id="simChart" class="mt"></div></div></div>
+  <div class="card mt"><h2>Rezerwa na okazje zakupowe</h2><div class="form">
+    <label>Rezerwa odłożona do tej pory (zł)<input type="number" id="r_now" value="${v("r_now",0)}"></label>
+    <label>Docelowa rezerwa (zł)<input type="number" id="r_goal" value="${v("r_goal",1000)}"></label></div>
+    <div id="r_out" class="mt small"></div><div class="tiny muted mt">Wartości zapisują się tylko na tym urządzeniu.</div></div>`;
+  const calc = () => {
+    const g = id => parseFloat($("#"+id).value)||0; const s = {}; el.querySelectorAll("input").forEach(i => s[i.id]=i.value); try { localStorage.setItem("aic_tools", JSON.stringify(s)); } catch(e){}
+    const P0=g("c_start"), M=g("c_month"), r=g("c_rate")/100/12, N=g("c_years")*12;
+    let val=P0; for(let i=0;i<N;i++) val = val*(1+r)+M;
+    const paid = P0+M*N, gain = val-paid, net = paid + gain*(1-g("c_tax")/100), real = net/Math.pow(1+g("c_inf")/100, g("c_years"));
+    $("#c_out").innerHTML = kpi("Wpłacisz", pln(paid,0)) + kpi("Wartość końcowa", pln(val,0)) + kpi("Po podatku", pln(net,0)) + kpi("W dzisiejszych złotówkach", pln(real,0));
+    const yrs = g("s_years"), start = D.portfolio ? D.portfolio.total_pln : P0;
+    const sc = [["Pesymistyczny",g("s_low"),"var(--s2)"],["Bazowy",g("s_mid"),"var(--s1)"],["Optymistyczny",g("s_high"),"var(--s3)"]].map(([name,rt,color]) => {
+      const pts=[]; let x=start; for(let y=0;y<=yrs;y++){ pts.push([String(new Date().getFullYear()+y), x]); for(let m=0;m<12;m++) x = x*(1+rt/100/12)+M; } return {name, color, points:pts};
+    });
+    lineChart($("#simChart"), sc, {fmt:v=>pln(v,0), directLabels:true, label:"Symulacja wartości portfela"});
+    const rn=g("r_now"), rg=g("r_goal"); $("#r_out").innerHTML = `<div class="bar" style="width:${Math.min(100,rg?rn/rg*100:0)}%;background:var(--s3)"></div><div class="mt">${pln(rn,0)} z ${pln(rg,0)} (${num(rg?rn/rg*100:0,0)}%)</div>`;
+  };
+  el.querySelectorAll("input").forEach(i => i.addEventListener("input", calc)); calc();
+}
+function renderSystem(){
+  const el = $("#v-system"), H = D.health;
+  el.innerHTML = `<div class="card"><h2>Stan źródeł danych</h2>${Object.entries(H).map(([k,h])=>`<div class="health-row"><span>${h.ok===true?"✅":h.ok===false?"❌":"⏸️"} ${esc(k)}</span><span class="tiny muted" style="text-align:right">${h.ok===true?dt(h.at):esc(h.error||"")}</span></div>`).join("")}</div>
+  <div class="card mt"><h2>Informacje</h2><div class="small">Ostatnia aktualizacja: <b>${dt(D.generated_at)}</b><br>Kurs USD/PLN: NBP ${num(D.fx.USD,4)} (${esc(D.fx._date)})<br>Wszystkie wartości w PLN liczone po średnim kursie NBP.</div>
+  <button class="btn mt" onclick="try{localStorage.removeItem('aic_pw')}catch(e){};location.reload()">Wyloguj i zapomnij hasło</button></div>`;
+}
+function setStatus(){
+  const age = (Date.now() - new Date(D.generated_at)) / 36e5, bad = Object.values(D.health).filter(h=>h.ok===false).length;
+  const stale = age > (D.thresholds.stale_data_hours||3);
+  $("#statusDot").style.background = stale ? "var(--crit)" : bad ? "var(--warn)" : "var(--good)";
+  $("#statusText").textContent = stale ? `Dane nieaktualne (${Math.round(age)} h)` : `Aktualizacja ${new Date(D.generated_at).toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"})}${bad?` · ${bad} źródło z błędem`:""}`;
+}
+function show(id){
+  document.querySelectorAll("section.view").forEach(s => s.classList.toggle("on", s.id === "v-"+id));
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === id));
+  try { localStorage.setItem("aic_tab", id); } catch(e){}
+  window.scrollTo(0,0);
+}
+function render(){
+  $("#tabs").innerHTML = TABS.map(([id,l]) => `<button data-t="${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[id]}</svg>${l}</button>`).join("");
+  $("#tabs").querySelectorAll("button").forEach(b => b.addEventListener("click", () => show(b.dataset.t)));
+  setStatus(); renderHome(); renderPortfolio(); renderMarket(); renderAlerts(); renderReports(); renderTools(); renderSystem();
+  let t = "home"; try { t = localStorage.getItem("aic_tab") || "home"; } catch(e){}
+  show(TABS.some(x=>x[0]===t) ? t : "home");
+}
+</script>
+</body>
+</html>
