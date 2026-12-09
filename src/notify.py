@@ -24,7 +24,7 @@ def _telegram(text):
             "chat_id": chat, "text": text[i:i + 3900], "parse_mode": "HTML",
             "disable_web_page_preview": "true",
         }).encode()
-        with urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data, timeout=20) as r:
+        with urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data, timeout=20) as r:  # noqa: S310
             if json.loads(r.read()).get("ok") is not True:
                 raise RuntimeError("Telegram odrzucił wiadomość")
     return True
@@ -39,13 +39,27 @@ def _ntfy(title, text):
     return True
 
 
+def _retry(fn, attempts=4):
+    import time
+    last = None
+    for i in range(attempts):
+        try:
+            return fn()
+        except Exception as e:  # noqa: BLE001  (zerwane połączenie, limit 429, chwilowy błąd)
+            last = e
+            time.sleep(3 * (i + 1))
+    print(f"  ! wysyłka nieudana po {attempts} próbach: {last}")
+    return None
+
+
 def send(category, title, body):
+    """Nigdy nie przerywa przebiegu: zwraca nazwę kanału albo 'failed'."""
     head = f"{CATEGORIES.get(category, category)}\n<b>{_esc(title)}</b>"
     text = f"{head}\n\n{body}"
-    if _telegram(text):
-        return "telegram"
-    if _ntfy(f"{CATEGORIES.get(category, category)}: {title}", _strip(body)):
-        return "ntfy"
+    if os.environ.get("TELEGRAM_BOT_TOKEN"):
+        return "telegram" if _retry(lambda: _telegram(text)) else "failed"
+    if os.environ.get("NTFY_TOPIC"):
+        return "ntfy" if _retry(lambda: _ntfy(f"{CATEGORIES.get(category, category)}: {title}", _strip(body))) else "failed"
     print("\n" + "=" * 60 + "\n" + _strip(text) + "\n" + "=" * 60)
     return "console"
 

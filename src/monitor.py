@@ -356,10 +356,12 @@ def dispatch(cands, state, cfg, dry=False):
         fire = prev is None or sev > prev["sev"] or NOW - datetime.fromisoformat(prev["at"]) > cooldown
         if fire:
             channel = "dry-run" if dry else notify.send(cat, title, body)
+            if channel == "failed":
+                continue  # nie oznaczamy jako wysłany: następny przebieg spróbuje ponownie
             active[key] = {"sev": sev, "at": NOW.isoformat()}
             sent.append({"at": NOW.isoformat(), "key": key, "category": cat, "title": title, "channel": channel})
     for key in list(active):  # warunek minął: następne wystąpienie znów wywoła alert
-        if key not in keys_now:
+        if key not in keys_now and not key.startswith("hack:"):
             del active[key]
     return sent
 
@@ -391,8 +393,11 @@ def main():
     os.makedirs(DATA, exist_ok=True)
     state = crypto_box.load(STATE_PATH, password, {}) or {}
     health = {}
+    t0 = time.time()
+    timings = {}
 
     assets, pf, sentiment, hacks, fx = collect(cfg, state, health)
+    timings["dane"] = round(time.time() - t0, 1)
     portfolio = build_portfolio(pf, assets, fx, private)
 
     # historia wartości portfela (jeden punkt dziennie, ostatni nadpisywany)
@@ -412,10 +417,17 @@ def main():
         s["price_usd_at_alert"] = a.get("price_usd") if a else None
         s["symbol"] = a.get("symbol") if a else None
     state["alerts_log"] = (state.get("alerts_log", []) + sent)[-300:]
+    crypto_box.save(STATE_PATH, state, password)  # zapis od razu: wysłane alerty nie powtórzą się po ewentualnym błędzie
+    timings["alerty"] = round(time.time() - t0, 1)
     if not dry:
         health_alerts(health, state, cfg)
 
-    rep = report.maybe_monthly(state, assets, portfolio, sentiment, hacks, fx, cfg, NOW, dry)
+    try:
+        rep = report.maybe_monthly(state, assets, portfolio, sentiment, hacks, fx, cfg, NOW, dry)
+    except Exception as e:  # noqa: BLE001
+        rep = None
+        health["Raport miesięczny"] = {"ok": False, "at": NOW.isoformat(), "error": str(e)[:300]}
+    timings["raport"] = round(time.time() - t0, 1)
 
     state["last_run"] = NOW.isoformat()
     dash = {
@@ -429,6 +441,12 @@ def main():
     }
     crypto_box.save(DASH_PATH, dash, password)
     crypto_box.save(STATE_PATH, state, password)
+    # jawny plik diagnostyczny: tylko stan źródeł i czasy, bez kwot i pozycji
+    timings["razem"] = round(time.time() - t0, 1)
+    with open(os.path.join(DATA, "status.json"), "w", encoding="utf-8") as f:
+        json.dump({"last_run": NOW.isoformat(), "timings_s": timings, "alerts_sent": len(sent),
+                   "sources": {k: {"ok": v.get("ok"), "error": v.get("error")} for k, v in health.items()}},
+                  f, ensure_ascii=False, indent=1)
     ok = sum(1 for h in health.values() if h.get("ok"))
     print(f"OK {NOW:%Y-%m-%d %H:%M} UTC | aktywa: {len(assets)} | źródła OK: {ok}/{len(health)} | alerty wysłane: {len(sent)}"
           + (f" | raport: {rep}" if rep else ""))

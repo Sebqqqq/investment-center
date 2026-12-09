@@ -34,17 +34,23 @@ def http_get(url, headers=None, timeout=25, retries=2):
     raise SourceError(f"{url.split('?')[0]}: {last}")
 
 
-def get_json(url, headers=None):
-    return json.loads(http_get(url, headers))
+def get_json(url, headers=None, timeout=20, retries=2):
+    return json.loads(http_get(url, headers, timeout=timeout, retries=retries))
 
 
 # ---------- Kursy walut NBP ----------
 def nbp_rates():
-    """Średnie kursy NBP (tabela A). Zwraca {'USD': 3.9, 'EUR': 4.2, ..., '_date': 'YYYY-MM-DD'}."""
-    data = get_json("https://api.nbp.pl/api/exchangerates/tables/A/?format=json")[0]
-    out = {r["code"]: r["mid"] for r in data["rates"]}
-    out["_date"] = data["effectiveDate"]
-    return out
+    """Średnie kursy NBP (tabela A); zapasowo kursy EBC (frankfurter.app). Zwraca {'USD': 3.9, ..., '_date': ...}."""
+    try:
+        data = get_json("https://api.nbp.pl/api/exchangerates/tables/A/?format=json", timeout=15, retries=1)[0]
+        out = {r["code"]: r["mid"] for r in data["rates"]}
+        out["_date"], out["_source"] = data["effectiveDate"], "NBP"
+        return out
+    except (SourceError, KeyError, IndexError):
+        d = get_json("https://api.frankfurter.app/latest?from=PLN", timeout=15, retries=1)
+        out = {k: round(1 / v, 4) for k, v in d["rates"].items()}
+        out["_date"], out["_source"] = d["date"], "EBC (zapasowo)"
+        return out
 
 
 # ---------- Kryptowaluty: CoinGecko ----------
@@ -68,7 +74,7 @@ def coingecko_history(coin_id, days=180):
 # ---------- Akcje, ETF, surowce: Yahoo Finance (nieoficjalny endpoint) ----------
 def yahoo_chart(symbol, rng="1y"):
     s = urllib.parse.quote(symbol)
-    d = get_json(f"https://query1.finance.yahoo.com/v8/finance/chart/{s}?range={rng}&interval=1d")
+    d = get_json(f"https://query1.finance.yahoo.com/v8/finance/chart/{s}?range={rng}&interval=1d", timeout=15, retries=1)
     res = (d.get("chart") or {}).get("result")
     if not res:
         raise SourceError(f"Yahoo: brak danych dla {symbol}")
@@ -96,7 +102,7 @@ def crypto_fear_greed():
 def stock_fear_greed():
     """CNN Fear & Greed (nieoficjalny endpoint, bywa blokowany: brak danych nie jest awarią krytyczną)."""
     d = get_json("https://production.dataviz.cnn.io/index/fearandgreed/graphdata",
-                 {"Referer": "https://edition.cnn.com/", "Origin": "https://edition.cnn.com"})
+                 {"Referer": "https://edition.cnn.com/", "Origin": "https://edition.cnn.com"}, timeout=10, retries=0)
     fg = d["fear_and_greed"]
     return {"value": round(fg["score"]), "label": fg["rating"]}
 
@@ -154,7 +160,7 @@ def macro_snapshot():
 def news(query, lang="pl", max_items=4, max_age_h=72):
     hl, gl, ceid = ("pl", "PL", "PL:pl") if lang == "pl" else ("en-US", "US", "US:en")
     q = urllib.parse.quote(query)
-    raw = http_get(f"https://news.google.com/rss/search?q={q}+when:3d&hl={hl}&gl={gl}&ceid={ceid}")
+    raw = http_get(f"https://news.google.com/rss/search?q={q}+when:3d&hl={hl}&gl={gl}&ceid={ceid}", timeout=10, retries=0)
     root = ET.fromstring(raw)
     items = []
     for it in root.iter("item"):
