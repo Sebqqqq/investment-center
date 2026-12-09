@@ -36,7 +36,17 @@ def save(path, obj, password):
 
 
 def load(path, password, default=None):
+    """Odczyt; po zmianie hasła próbuje DASHBOARD_PASSWORD_OLD, a w ostateczności zaczyna od czystego stanu."""
     if not os.path.exists(path):
         return default
     with open(path, encoding="utf-8") as f:
-        return decrypt(json.load(f), password)
+        box = json.load(f)
+    for pw in (password, os.environ.get("DASHBOARD_PASSWORD_OLD")):
+        if not pw:
+            continue
+        try:
+            return decrypt(box, pw)
+        except Exception:  # noqa: BLE001
+            continue
+    print(f"  ! Nie można odszyfrować {os.path.basename(path)} (zmienione hasło?). Zaczynam od czystego stanu.")
+    return default
