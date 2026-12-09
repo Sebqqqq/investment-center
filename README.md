@@ -42,7 +42,7 @@ Alert zawiera: cenę w PLN, zmiany, wartość i udział pozycji, tło rynku, nag
 | Raport miesięczny | ✅ generuje się (test), wysyłka czeka na Telegram |
 | eToro (portfel, historia) | ✅ połączenie przetestowane na prawdziwym koncie 9.12.2026 (klucz Read; wymagany własny User-Agent, bo Cloudflare blokuje „Python-urllib”) |
 | Powiadomienia Telegram | ✅ bot @Sebastian_invest_alerts_bot, wiadomość testowa dostarczona 9.12.2026 |
-| Praca w chmurze co 15 min, panel online | ⏳ czeka na konto GitHub |
+| Praca w chmurze co 15 min, panel online | ✅ repozytorium Sebqqqq/investment-center, przebieg z 9.12.2026 zakończony sukcesem (wszystkie źródła OK, 6 alertów); panel: https://sebqqqq.github.io/investment-center/ ; stan źródeł: data/status.json |
 | Kalendarz makro | ⏳ opcjonalnie: darmowy klucz FRED |
 | SEC EDGAR, Stooq | ❌ odrzucają zapytania automatyczne bez rejestracji; zastąpione Yahoo i Google News |
 | Dywidendy | ❌ publiczne API eToro ich nie udostępnia |
@@ -114,3 +114,4 @@ python tests/inspect_data.py        # podgląd danych i kontrola cen
 - **9.12.2026:** weryfikacja API eToro (oficjalne, klucz Read), test źródeł danych, monitor, alerty, raport, szyfrowany panel, workflow GitHub Actions, testy (31/31). Czeka na: klucz eToro, bota Telegram, konto GitHub.
 - **9.12.2026:** klucz eToro (Read, „Odczyt wszystkich”) utworzony i przetestowany lokalnie: portfel, pozycje i historia odczytane. Poprawka: nagłówek User-Agent (Cloudflare 1010). Czeka na: bota Telegram, konto GitHub.
 - **9.12.2026:** bot Telegram działa (wiadomość testowa dostarczona, token wymieniony przez /revoke). Czeka na: konto GitHub.
+- **9.12.2026:** wdrożenie na GitHub (Sebqqqq/investment-center), sekrety i Pages ustawione. Pierwszy przebieg padł na zerwanym połączeniu; dodano ponawianie wysyłki, zapis stanu po alertach, zapas EBC, status.json. Drugi przebieg OK, ale pobieranie trwało 8 min: dodano równoległe Yahoo i pomiar czasu źródeł. Do sprawdzenia: czas kolejnych przebiegów w status.json.
