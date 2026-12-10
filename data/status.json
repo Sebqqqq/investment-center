@@ -1,10 +1,10 @@
 {
- "last_run": "2026-12-10T02:35:25.474432+00:00",
+ "last_run": "2026-12-10T04:26:10.378109+00:00",
  "timings_s": {
-  "dane": 2.3,
-  "alerty": 3.8,
-  "raport": 3.8,
-  "razem": 3.9
+  "dane": 2.6,
+  "alerty": 4.1,
+  "raport": 4.1,
+  "razem": 4.2
  },
  "alerts_sent": 0,
  "sources": {
@@ -20,7 +20,7 @@
   },
   "CoinGecko": {
    "ok": true,
-   "s": 0.2,
+   "s": 0.4,
    "error": null
   },
   "CoinGecko historia": {
@@ -30,7 +30,7 @@
   },
   "Yahoo Finance": {
    "ok": true,
-   "s": 0.2,
+   "s": 0.3,
    "error": null
   },
   "Fear & Greed krypto": {
