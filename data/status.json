@@ -1,26 +1,26 @@
 {
- "last_run": "2026-12-11T12:56:35.770533+00:00",
+ "last_run": "2026-12-11T14:48:34.137845+00:00",
  "timings_s": {
-  "dane": 3.9,
-  "alerty": 6.3,
-  "raport": 6.3,
-  "razem": 6.4
+  "dane": 3.5,
+  "alerty": 6.4,
+  "raport": 6.4,
+  "razem": 6.5
  },
- "alerts_sent": 0,
+ "alerts_sent": 1,
  "sources": {
   "NBP": {
    "ok": true,
-   "s": 0.8,
+   "s": 0.7,
    "error": null
   },
   "eToro portfel": {
    "ok": true,
-   "s": 1.7,
+   "s": 1.6,
    "error": null
   },
   "CoinGecko": {
    "ok": true,
-   "s": 0.2,
+   "s": 0.4,
    "error": null
   },
   "CoinGecko historia": {
@@ -30,7 +30,7 @@
   },
   "Yahoo Finance": {
    "ok": true,
-   "s": 0.4,
+   "s": 0.3,
    "error": null
   },
   "Fear & Greed krypto": {
@@ -45,7 +45,7 @@
   },
   "DefiLlama": {
    "ok": true,
-   "s": 0.5,
+   "s": 0.2,
    "error": null
   }
  }
